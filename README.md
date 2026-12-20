@@ -1,35 +1,48 @@
-[![progress-banner](https://backend.codecrafters.io/progress/shell/6e12885a-26d2-4380-a09a-8f98019b4996)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# Rust shell
 
-This is a starting point for Rust solutions to the
-["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
+My implementation of the [CodeCrafters Build Your Own Shell challenge](https://app.codecrafters.io/courses/shell/overview). It reads one command at a time, parses quoted arguments and runs built-ins or external programs on Unix.
 
-In this challenge, you'll build your own POSIX compliant shell that's capable of
-interpreting shell commands, running external programs and builtin commands like
-cd, pwd, echo and more. Along the way, you'll learn about shell command parsing,
-REPLs, builtin commands, and more.
+## Run locally
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
-
-# Passing the first stage
-
-The entry point for your `shell` implementation is in `src/main.rs`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
+Use a Unix environment with Git, Cargo and Rust 1.91 or newer. The [manifest](Cargo.toml) sets the minimum Rust version. Executable lookup uses Unix permission bits.
 
 ```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+git clone https://github.com/radiating-pumpkin0Zed/codecrafters-shell-rust.git
+cd codecrafters-shell-rust
+cargo run --locked
 ```
 
-Time to move on to the next stage!
+## Try the shell
 
-# Stage 2 & beyond
+At the shell prompt, enter these commands one at a time.
 
-Note: This section is for stages 2 and beyond.
+```sh
+type echo
+echo "two words"
+pwd
+cd ..
+pwd
+type ls
+ls
+exit
+```
 
-1. Ensure you have `cargo (1.92)` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.rs`. This command compiles your Rust project, so it might be slow
-   the first time you run it. Subsequent runs will be fast.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+Expect `echo is a shell builtin` followed by `two words`. The second `pwd` should show the parent directory. If `ls` is on your `PATH`, the shell prints its location and then runs it.
+
+## How it works
+
+The [implementation](src/main.rs) splits input into arguments while tracking single and double quotes. It maps the result to a command and handles five built-ins directly.
+
+| Command | Behavior |
+| --- | --- |
+| `echo` | Print arguments separated by spaces |
+| `type` | Identify a built-in or locate an executable |
+| `pwd` | Print the working directory |
+| `cd` | Change the shell’s working directory |
+| `exit` | End the session |
+
+Changing directories happens inside the shell so the next command sees the new location. For other commands, the shell searches directories in `PATH`, checks execute permissions and starts a child process.
+
+## Current limits
+
+Use plain `exit` to quit. End-of-input can leave the prompt looping, so avoid piping scripts into this version. Empty quoted arguments are dropped. Pipes and output redirection are outside the implemented subset.
